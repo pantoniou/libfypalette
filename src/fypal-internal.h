@@ -124,6 +124,29 @@ struct fypal_role {
 	char off[FYPAL_SGR_MAX];
 };
 
+/* What the evaluation of a definition gave, kept to restore it. */
+struct fypal_derived_item {
+	double value;
+	uint32_t rgb;
+	int xterm256;
+	int ansi;
+	unsigned char state;
+};
+
+/*
+ * The evaluation of the definitions for one variant. It is valid while
+ * @def_gen is the def_gen of the context: only a change of a definition, of
+ * the capabilities or of a setting makes it stale, not a change of variant.
+ */
+struct fypal_derived {
+	bool valid;
+	unsigned int def_gen;
+	int rc;
+	struct fypal_derived_item *params;
+	struct fypal_derived_item *colors;
+	uint32_t term16_rgb[16];
+};
+
 struct fypal_ctx {
 	enum fypal_variant variant;
 	struct fypal_caps caps;
@@ -160,6 +183,8 @@ struct fypal_ctx {
 	char *ground[3];
 
 	unsigned int gen;		/* bumped by every change */
+	unsigned int def_gen;		/* bumped by every change but the variant */
+	struct fypal_derived derived[2];	/* by variant */
 	unsigned int eval_gen;		/* bumped by every evaluation pass */
 	unsigned int derived_gen;	/* gen the colours were evaluated for */
 	int derive_rc;
@@ -188,6 +213,7 @@ void fypal_ctx_error_set_(struct fypal_ctx *ctx, const char *fmt, ...)
 	__attribute__((format(printf, 2, 3)));
 void fypal_ctx_error_clear_(struct fypal_ctx *ctx);
 void fypal_ctx_changed_(struct fypal_ctx *ctx);
+void fypal_ctx_variant_changed_(struct fypal_ctx *ctx);
 
 /* Evaluate the colours for the active variant if a change made them stale. */
 int fypal_ctx_derive_(struct fypal_ctx *ctx);

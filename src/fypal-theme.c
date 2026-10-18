@@ -51,11 +51,20 @@ const char *fypal_ctx_error(const struct fypal_ctx *ctx)
 	return ctx ? ctx->err : "";
 }
 
-void fypal_ctx_changed_(struct fypal_ctx *ctx)
+/* A variant change makes the escapes of the roles stale, not the evaluation. */
+void fypal_ctx_variant_changed_(struct fypal_ctx *ctx)
 {
 	/* 0 marks a role without escapes, so the generation skips it */
 	if (!++ctx->gen)
 		ctx->gen = 1;
+}
+
+void fypal_ctx_changed_(struct fypal_ctx *ctx)
+{
+	fypal_ctx_variant_changed_(ctx);
+	ctx->def_gen++;
+	ctx->derived[0].valid = false;
+	ctx->derived[1].valid = false;
 }
 
 static void caps_full(struct fypal_caps *caps)
@@ -114,6 +123,10 @@ void fypal_ctx_destroy(struct fypal_ctx *ctx)
 	fypal_hash_release_(&ctx->color_hash);
 	for (i = 0; i < 3; i++)
 		free(ctx->ground[i]);
+	for (i = 0; i < 2; i++) {
+		free(ctx->derived[i].params);
+		free(ctx->derived[i].colors);
+	}
 	fypal_ctx_roles_destroy_(ctx);
 	fypal_ctx_glyphs_destroy_(ctx);
 	free(ctx);
@@ -125,7 +138,7 @@ void fypal_ctx_set_variant(struct fypal_ctx *ctx, enum fypal_variant variant)
 		return;
 	ctx->variant = variant == FYPAL_VARIANT_LIGHT ? FYPAL_VARIANT_LIGHT :
 							FYPAL_VARIANT_DARK;
-	fypal_ctx_changed_(ctx);
+	fypal_ctx_variant_changed_(ctx);
 }
 
 enum fypal_variant fypal_ctx_variant(const struct fypal_ctx *ctx)
@@ -1017,6 +1030,73 @@ static void surface_contrast_adjust(struct fypal_ctx *ctx)
 	}
 }
 
+/* Keep the evaluation of the active variant; on failure it is not kept. */
+static void derived_store(struct fypal_ctx *ctx)
+{
+	struct fypal_derived *d = &ctx->derived[ctx->variant];
+	struct fypal_derived_item *it;
+	size_t i;
+
+	free(d->params);
+	free(d->colors);
+	d->valid = false;
+	d->params = calloc(ctx->nparams ? ctx->nparams : 1, sizeof(*d->params));
+	d->colors = calloc(ctx->ncolors ? ctx->ncolors : 1, sizeof(*d->colors));
+	if (!d->params || !d->colors) {
+		free(d->params);
+		free(d->colors);
+		d->params = d->colors = NULL;
+		return;
+	}
+	for (i = 0; i < ctx->nparams; i++) {
+		it = &d->params[i];
+		it->value = ctx->params[i]->value;
+		it->state = ctx->params[i]->def.state;
+	}
+	for (i = 0; i < ctx->ncolors; i++) {
+		it = &d->colors[i];
+		it->rgb = ctx->colors[i]->rgb;
+		it->xterm256 = ctx->colors[i]->xterm256;
+		it->ansi = ctx->colors[i]->ansi;
+		it->state = ctx->colors[i]->def.state;
+	}
+	memcpy(d->term16_rgb, ctx->term16_rgb, sizeof(d->term16_rgb));
+	d->rc = ctx->derive_rc;
+	d->def_gen = ctx->def_gen;
+	d->valid = true;
+}
+
+/* Use the kept evaluation of the active variant if it is current. */
+static bool derived_restore(struct fypal_ctx *ctx)
+{
+	struct fypal_derived *d = &ctx->derived[ctx->variant];
+	const struct fypal_derived_item *it;
+	size_t i;
+
+	if (!d->valid || d->def_gen != ctx->def_gen)
+		return false;
+	if (!++ctx->eval_gen)
+		ctx->eval_gen = 1;
+	for (i = 0; i < ctx->nparams; i++) {
+		it = &d->params[i];
+		ctx->params[i]->value = it->value;
+		ctx->params[i]->def.state = it->state;
+		ctx->params[i]->def.eval_gen = ctx->eval_gen;
+	}
+	for (i = 0; i < ctx->ncolors; i++) {
+		it = &d->colors[i];
+		ctx->colors[i]->rgb = it->rgb;
+		ctx->colors[i]->xterm256 = it->xterm256;
+		ctx->colors[i]->ansi = it->ansi;
+		ctx->colors[i]->def.state = it->state;
+		ctx->colors[i]->def.eval_gen = ctx->eval_gen;
+	}
+	memcpy(ctx->term16_rgb, d->term16_rgb, sizeof(ctx->term16_rgb));
+	ctx->derived_gen = ctx->gen;
+	ctx->derive_rc = d->rc;
+	return true;
+}
+
 static int ctx_derive(struct fypal_ctx *ctx, bool force)
 {
 	const char *expr, *where;
@@ -1026,6 +1106,8 @@ static int ctx_derive(struct fypal_ctx *ctx, bool force)
 	int s, rc = 0;
 
 	if (!force && ctx->derived_gen == ctx->gen)
+		return ctx->derive_rc;
+	if (!force && derived_restore(ctx))
 		return ctx->derive_rc;
 	if (!++ctx->eval_gen)
 		ctx->eval_gen = 1;
@@ -1089,6 +1171,7 @@ static int ctx_derive(struct fypal_ctx *ctx, bool force)
 
 	ctx->derived_gen = ctx->gen;
 	ctx->derive_rc = rc;
+	derived_store(ctx);
 	return rc;
 }
 
@@ -1611,11 +1694,11 @@ static int validate(struct fypal_ctx *ctx)
 
 	for (v = FYPAL_VARIANT_DARK; v <= FYPAL_VARIANT_LIGHT && !rc; v++) {
 		ctx->variant = (enum fypal_variant)v;
-		fypal_ctx_changed_(ctx);
+		fypal_ctx_variant_changed_(ctx);
 		rc = ctx_derive(ctx, true);
 	}
 	ctx->variant = saved;
-	fypal_ctx_changed_(ctx);
+	fypal_ctx_variant_changed_(ctx);
 	return rc;
 }
 
