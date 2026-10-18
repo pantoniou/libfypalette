@@ -7,6 +7,7 @@
  */
 #include <ctype.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,11 +61,28 @@ static double clamp01(double v)
 	return v < 0.0 ? 0.0 : v > 1.0 ? 1.0 : v;
 }
 
+/*
+ * The linear value of each 8-bit channel, and the OKLab and OKLCH form of
+ * each xterm entry, are fixed data. They are made one time on first use, so
+ * a quantisation does not convert the 256 entries again.
+ */
+static double linear_level[256];
+static pthread_once_t linear_once = PTHREAD_ONCE_INIT;
+
+static void linear_levels_make(void)
+{
+	int i;
+
+	for (i = 0; i < 256; i++)
+		linear_level[i] = srgb_to_linear(i / 255.0);
+}
+
 static void rgb_to_linear(uint32_t rgb, double lin[3])
 {
-	lin[0] = srgb_to_linear(((rgb >> 16) & 0xff) / 255.0);
-	lin[1] = srgb_to_linear(((rgb >> 8) & 0xff) / 255.0);
-	lin[2] = srgb_to_linear((rgb & 0xff) / 255.0);
+	pthread_once(&linear_once, linear_levels_make);
+	lin[0] = linear_level[(rgb >> 16) & 0xff];
+	lin[1] = linear_level[(rgb >> 8) & 0xff];
+	lin[2] = linear_level[rgb & 0xff];
 }
 
 static void lab_to_linear(struct fypal_lab lab, double lin[3])
@@ -246,6 +264,20 @@ static double hue_distance(double a, double b)
 	return d > 180.0 ? 360.0 - d : d;
 }
 
+static struct fypal_lab xterm_lab[256];
+static struct fypal_lch xterm_lch[256];
+static pthread_once_t xterm_once = PTHREAD_ONCE_INIT;
+
+static void xterm_tables_make(void)
+{
+	int i;
+
+	for (i = 0; i < 256; i++) {
+		xterm_lab[i] = fypal_rgb_to_lab(fypal_xterm_to_rgb(i));
+		xterm_lch[i] = fypal_lab_to_lch(xterm_lab[i]);
+	}
+}
+
 static int nearest_index(uint32_t rgb, int first, int last, bool keep_hue)
 {
 	struct fypal_lab lab = fypal_rgb_to_lab(rgb), x;
@@ -253,10 +285,11 @@ static int nearest_index(uint32_t rgb, int first, int last, bool keep_hue)
 	double best = -1.0, kept = -1.0, d;
 	int i, bi = first, ki = -1;
 
+	pthread_once(&xterm_once, xterm_tables_make);
 	lch = fypal_lab_to_lch(lab);
 	keep_hue = keep_hue && lch.C >= FYPAL_HUE_KEEP_C;
 	for (i = first; i <= last; i++) {
-		x = fypal_rgb_to_lab(fypal_xterm_to_rgb(i));
+		x = xterm_lab[i];
 		d = (lab.L - x.L) * (lab.L - x.L) + (lab.a - x.a) * (lab.a - x.a) +
 		    (lab.b - x.b) * (lab.b - x.b);
 		if (best < 0.0 || d < best) {
@@ -265,7 +298,7 @@ static int nearest_index(uint32_t rgb, int first, int last, bool keep_hue)
 		}
 		if (!keep_hue)
 			continue;
-		xl = fypal_lab_to_lch(x);
+		xl = xterm_lch[i];
 		if (xl.C < FYPAL_HUE_KEEP_RATIO * lch.C ||
 		    hue_distance(xl.h, lch.h) > FYPAL_HUE_KEEP_DEG)
 			continue;
