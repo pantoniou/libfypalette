@@ -27,9 +27,13 @@ configure_file(${PROJECT_SOURCE_DIR}/cmake/libfypalette.pc.in
 file(GLOB _fypal_theme_files CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/themes/*.yaml")
 list(SORT _fypal_theme_files)
+set(_fypal_images_inc "${CMAKE_CURRENT_BINARY_DIR}/fypal-theme-images.inc")
 set(_fypal_themes_c "/* Generated from themes/ by CMake. Do not edit. */\n")
-string(APPEND _fypal_themes_c "#include <stddef.h>\n#include \"fypal-internal.h\"\n\n")
+string(APPEND _fypal_themes_c "#include <stddef.h>\n#include \"fypal-internal.h\"\n"
+    "#include \"${_fypal_images_inc}\"\n\n")
 set(_fypal_themes_tab "")
+set(_fypal_image_syms "")
+set(_fypal_image_args "")
 foreach(_f ${_fypal_theme_files})
     get_filename_component(_name ${_f} NAME_WE)
     string(MAKE_C_IDENTIFIER "${_name}" _id)
@@ -37,14 +41,53 @@ foreach(_f ${_fypal_theme_files})
     file(READ ${_f} _hex HEX)
     string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _hex "${_hex}")
     string(APPEND _fypal_themes_c "static const char theme_${_id}[] = {${_hex}0x00};\n")
-    string(APPEND _fypal_themes_tab "\t{ \"${_name}\", theme_${_id} },\n")
+    string(APPEND _fypal_themes_tab
+        "\t{ .name = \"${_name}\", .text = theme_${_id}, .image = FYPAL_IMG_${_id}, .image_len = FYPAL_IMG_${_id}_LEN },\n")
+    list(APPEND _fypal_image_syms "FYPAL_IMG_${_id}")
+    list(APPEND _fypal_image_args "FYPAL_IMG_${_id}=${_f}")
 endforeach()
 string(APPEND _fypal_themes_c
-    "\nconst struct fypal_builtin_theme fypal_builtin_themes_[] = {\n"
-    "${_fypal_themes_tab}\t{ NULL, NULL },\n};\n")
+    "\nstruct fypal_builtin_theme fypal_builtin_themes_[] = {\n"
+    "${_fypal_themes_tab}\t{ .name = NULL },\n};\n")
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/fypal-themes.c.tmp "${_fypal_themes_c}")
 configure_file(${CMAKE_CURRENT_BINARY_DIR}/fypal-themes.c.tmp
     ${CMAKE_CURRENT_BINARY_DIR}/fypal-themes.c COPYONLY)
+
+# Prebuilt images of the built-in themes (fypal_ctx_load_builtin()).
+# fypal-mkimage runs on the build host and needs the image functions of
+# libfyaml, so a cross build or an older libfyaml embeds empty images and the
+# library parses the text.
+set(_fypal_images_ok FALSE)
+if(NOT CMAKE_CROSSCOMPILING AND TARGET libfyaml::libfyaml)
+    include(CheckSymbolExists)
+    get_target_property(_fypal_fy_inc libfyaml::libfyaml INTERFACE_INCLUDE_DIRECTORIES)
+    set(CMAKE_REQUIRED_INCLUDES ${_fypal_fy_inc})
+    check_symbol_exists(FY_GENERIC_IMAGE_VERSION
+        "libfyaml.h;libfyaml/libfyaml-generic.h" FYPAL_HAVE_GENERIC_IMAGE)
+    unset(CMAKE_REQUIRED_INCLUDES)
+    set(_fypal_images_ok ${FYPAL_HAVE_GENERIC_IMAGE})
+endif()
+if(_fypal_images_ok)
+    add_executable(fypal_mkimage ../tools/fypal-mkimage.c)
+    target_compile_definitions(fypal_mkimage PRIVATE _GNU_SOURCE)
+    target_link_libraries(fypal_mkimage PRIVATE libfyaml::libfyaml)
+    add_custom_command(
+        OUTPUT "${_fypal_images_inc}"
+        COMMAND fypal_mkimage "${_fypal_images_inc}" ${_fypal_image_args}
+        DEPENDS fypal_mkimage ${_fypal_theme_files}
+        COMMENT "Building the images of the built-in themes" VERBATIM)
+    set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/fypal-themes.c APPEND
+        PROPERTY OBJECT_DEPENDS "${_fypal_images_inc}")
+    set_property(SOURCE ${CMAKE_CURRENT_BINARY_DIR}/fypal-themes.c fypal-theme.c APPEND
+        PROPERTY COMPILE_DEFINITIONS FYPAL_THEME_IMAGES)
+else()
+    set(_fypal_stub "/* Images are not built. */\n")
+    foreach(_sym IN LISTS _fypal_image_syms)
+        string(APPEND _fypal_stub
+            "static unsigned char ${_sym}[1] = { 0 };\nstatic const size_t ${_sym}_LEN = 0;\n")
+    endforeach()
+    file(WRITE "${_fypal_images_inc}" "${_fypal_stub}")
+endif()
 
 set(_fypal_sources
     fypal-color.c

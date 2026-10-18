@@ -8,6 +8,9 @@
 #ifndef FYPAL_INTERNAL_H
 #define FYPAL_INTERNAL_H
 
+#include <libfyaml.h>
+#include <libfyaml/libfyaml-generic.h>
+
 #include "libfypalette.h"
 
 #define N_ELEMENTS(a)		(sizeof(a) / sizeof((a)[0]))
@@ -164,13 +167,22 @@ struct fypal_ctx {
 	char err[FYPAL_ERR_MAX];
 };
 
+/*
+ * @image is the writable image of the parse of @text (fy_generic_image_load()),
+ * or has @image_len 0. @root and @ready cache the loaded generic; they change
+ * only under the lock of fypal_ctx_load_builtin().
+ */
 struct fypal_builtin_theme {
 	const char *name;
 	const char *text;
+	unsigned char *image;
+	size_t image_len;
+	fy_generic root;
+	int ready;
 };
 
 /* Generated from themes/; ends with a NULL name. */
-extern const struct fypal_builtin_theme fypal_builtin_themes_[];
+extern struct fypal_builtin_theme fypal_builtin_themes_[];
 
 void fypal_ctx_error_set_(struct fypal_ctx *ctx, const char *fmt, ...)
 	__attribute__((format(printf, 2, 3)));

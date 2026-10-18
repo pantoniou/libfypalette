@@ -11,6 +11,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <pthread.h>
 #include <string.h>
 
 #include <libfyaml.h>
@@ -1741,12 +1742,49 @@ const char *fypal_builtin_theme_text(const char *name)
 	return NULL;
 }
 
+/*
+ * Load the image of a built-in theme in place, one time. The definitions copy
+ * what they keep, so the loaded generic is shared by every context. Return 0
+ * and set @rootp, or -1 to parse the text. FYPAL_NO_IMAGE in the environment
+ * selects the parse.
+ */
+#ifdef FYPAL_THEME_IMAGES
+static pthread_mutex_t builtin_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static int builtin_image(struct fypal_builtin_theme *t, fy_generic *rootp)
+{
+	int rc = -1;
+
+	if (!t->image_len || getenv("FYPAL_NO_IMAGE"))
+		return -1;
+	pthread_mutex_lock(&builtin_lock);
+	if (!t->ready && !fy_generic_image_load(t->image, t->image_len, &t->root))
+		t->ready = 1;
+	if (t->ready) {
+		*rootp = t->root;
+		rc = 0;
+	}
+	pthread_mutex_unlock(&builtin_lock);
+	return rc;
+}
+#endif
+
 int fypal_ctx_load_builtin(struct fypal_ctx *ctx, const char *name)
 {
 	const char *text;
+#ifdef FYPAL_THEME_IMAGES
+	struct fypal_builtin_theme *t;
+	fy_generic root;
+#endif
 
 	if (!ctx)
 		return -1;
+#ifdef FYPAL_THEME_IMAGES
+	for (t = fypal_builtin_themes_; name && t->name; t++) {
+		if (!strcmp(t->name, name) && !builtin_image(t, &root))
+			return fypal_ctx_load_generic_(ctx, root, name);
+	}
+#endif
 	text = fypal_builtin_theme_text(name);
 	if (!text) {
 		fypal_ctx_error_clear_(ctx);
