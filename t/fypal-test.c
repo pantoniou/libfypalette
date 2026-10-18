@@ -321,6 +321,40 @@ static void test_theme_builtin_text(void)
 	}
 }
 
+/* A switch of the variant gives what a fresh context gives, and a change of a
+ * definition is seen after the switch. */
+static void test_variant_switch(void)
+{
+	struct fypal_ctx *a, *b;
+	enum fypal_variant v;
+	const char *name;
+	size_t i;
+	int pass;
+
+	a = ember(NULL);
+	b = ember(NULL);
+	for (pass = 0; pass < 3; pass++) {
+		for (v = FYPAL_VARIANT_DARK; v <= FYPAL_VARIANT_LIGHT; v++) {
+			fypal_ctx_set_variant(a, v);
+			fypal_ctx_set_variant(b, v);
+			/* b is evaluated again, a uses what it kept */
+			CHECK(!fypal_ctx_check(b));
+			for (i = 0; i < fypal_ctx_color_count(a); i++) {
+				name = fypal_ctx_color_name(a, i);
+				CHECK(fypal_ctx_color(a, name) == fypal_ctx_color(b, name));
+			}
+		}
+	}
+	/* a changed definition replaces the kept evaluation of both variants */
+	CHECK(!fypal_ctx_define_color(a, "zz_test", FYPAL_SECTION_ALL, "#102030"));
+	for (v = FYPAL_VARIANT_DARK; v <= FYPAL_VARIANT_LIGHT; v++) {
+		fypal_ctx_set_variant(a, v);
+		CHECK(fypal_ctx_color(a, "zz_test") == 0x102030);
+	}
+	fypal_ctx_destroy(a);
+	fypal_ctx_destroy(b);
+}
+
 static void test_theme_expr(void)
 {
 	struct fypal_ctx *ctx;
@@ -1617,6 +1651,7 @@ static const struct {
 	{ "lch_reference", test_lch_reference },
 	{ "gamut_map", test_gamut_map },
 	{ "theme_builtin_text", test_theme_builtin_text },
+	{ "variant_switch", test_variant_switch },
 	{ "xterm256", test_xterm256 },
 	{ "xterm256_entries", test_xterm256_entries },
 	{ "xterm256_hue", test_xterm256_hue },

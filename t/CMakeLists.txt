@@ -10,6 +10,7 @@ set(_fypal_tests
     lab_roundtrip
     lch_reference
     gamut_map
+    variant_switch
     xterm256
     xterm256_entries
     xterm256_hue
