@@ -287,6 +287,40 @@ static void test_theme_builtin(void)
 	fypal_ctx_destroy(ctx);
 }
 
+/* A built-in theme gives the same colours and roles as a parse of its text. */
+static void test_theme_builtin_text(void)
+{
+	struct fypal_ctx *a, *b;
+	enum fypal_variant v;
+	const char *name, *ca, *cb;
+	size_t i, j;
+
+	for (i = 0; (name = fypal_builtin_theme_name(i)); i++) {
+		for (v = FYPAL_VARIANT_DARK; v <= FYPAL_VARIANT_LIGHT; v++) {
+			a = fypal_ctx_create(NULL);
+			b = fypal_ctx_create(NULL);
+			CHECK(a && b);
+			fypal_ctx_set_variant(a, v);
+			fypal_ctx_set_variant(b, v);
+			CHECK(!fypal_ctx_load_builtin(a, name));
+			CHECK(!fypal_ctx_load(b, fypal_builtin_theme_text(name), name));
+			CHECK(fypal_ctx_color_count(a) == fypal_ctx_color_count(b));
+			CHECK(fypal_ctx_role_count(a) == fypal_ctx_role_count(b));
+			for (j = 0; j < fypal_ctx_color_count(a); j++) {
+				ca = fypal_ctx_color_name(a, j);
+				CHECK(fypal_ctx_color(a, ca) == fypal_ctx_color(b, ca));
+			}
+			for (j = 0; j < fypal_ctx_role_count(a); j++) {
+				ca = fypal_role_on(a, fypal_ctx_role_at(a, j));
+				cb = fypal_role_on(b, fypal_ctx_role_at(b, j));
+				CHECK(!strcmp(ca, cb));
+			}
+			fypal_ctx_destroy(a);
+			fypal_ctx_destroy(b);
+		}
+	}
+}
+
 static void test_theme_expr(void)
 {
 	struct fypal_ctx *ctx;
@@ -1582,6 +1616,7 @@ static const struct {
 	{ "lab_roundtrip", test_lab_roundtrip },
 	{ "lch_reference", test_lch_reference },
 	{ "gamut_map", test_gamut_map },
+	{ "theme_builtin_text", test_theme_builtin_text },
 	{ "xterm256", test_xterm256 },
 	{ "xterm256_entries", test_xterm256_entries },
 	{ "xterm256_hue", test_xterm256_hue },

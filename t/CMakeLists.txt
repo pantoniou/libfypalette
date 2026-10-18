@@ -18,6 +18,7 @@ set(_fypal_tests
     sgr_rgb
     color_parse
     theme_builtin
+    theme_builtin_text
     theme_expr
     theme_sections
     theme_errors
