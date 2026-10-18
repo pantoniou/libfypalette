@@ -163,6 +163,19 @@ static double hue_distance(double a, double b)
  * A coloured source keeps its hue at 256 colours: a dark diff wash does not
  * become a grey or an olive of the cube.
  */
+/* An xterm entry quantises to an entry of the same colour, on every call. */
+static void test_xterm256_entries(void)
+{
+	int i, pass, j;
+
+	for (pass = 0; pass < 2; pass++) {
+		for (i = 16; i < 256; i++) {
+			j = fypal_rgb_to_xterm256(fypal_xterm_to_rgb(i));
+			CHECK(fypal_xterm_to_rgb(j) == fypal_xterm_to_rgb(i));
+		}
+	}
+}
+
 static void test_xterm256_hue(void)
 {
 	static const uint32_t rgb[] = {
@@ -1570,6 +1583,7 @@ static const struct {
 	{ "lch_reference", test_lch_reference },
 	{ "gamut_map", test_gamut_map },
 	{ "xterm256", test_xterm256 },
+	{ "xterm256_entries", test_xterm256_entries },
 	{ "xterm256_hue", test_xterm256_hue },
 	{ "ansi16", test_ansi16 },
 	{ "contrast", test_contrast },
