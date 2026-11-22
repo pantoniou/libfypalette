@@ -255,6 +255,13 @@ static void show_sample(struct fypal_ctx *ctx)
 		{ "ref", "src/lib/fy-scan.c" },
 		{ "tool.fail", "  ✖ failed" }, { "tool.elapsed", "  1.1s" }));
 	blank(&p, PAGE);
+	sample_line(&p, PAGE, SEGS(
+		{ "fleet.waiting", "◆  " }, { NULL, "Fix the build (web:main)" },
+		{ "chrome", " · waiting" }));
+	sample_line(&p, PAGE, SEGS(
+		{ "fleet.idle", "·  " }, { NULL, "Write the readme (docs:main)" },
+		{ "chrome", " · idle" }));
+	blank(&p, PAGE);
 	sample_line(&p, PAGE, SEGS({ "md.heading.2", "Plan" }));
 	blank(&p, PAGE);
 	sample_line(&p, PAGE, SEGS(

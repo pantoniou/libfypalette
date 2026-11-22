@@ -230,6 +230,11 @@ glyphs:
     ok: {utf: "●", ascii: "*"}
     fail: {utf: "●", ascii: "*"}
     cause: {utf: "✖", ascii: "x"}
+  # The state of a member of a fleet; a running member blinks as a call does.
+  fleet:
+    waiting: {utf: "◆", ascii: "?"}
+    idle: {utf: "·", ascii: "."}
+    ended: {utf: "–", ascii: "-"}
   elision: {utf: "⋯", ascii: "..."}
   pane:
     edge: {utf: "▌", ascii: "|"}
@@ -286,6 +291,13 @@ roles:
     pending: {fg: gold}
     ok: {fg: gold}
     fail: {fg: coral_strong}
+
+  # the members of a fleet: one that waits for a person asks as the prompt
+  # does; the others stand back
+  fleet:
+    waiting: {fg: blue}
+    idle: {fg: faint}
+    ended: {fg: faint}
 
   notice:
     sigil: {fg: coral_strong, attrs: [bold]}
