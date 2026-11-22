@@ -1229,6 +1229,14 @@ static void test_ember_glyphs(void)
 	/* a frame the theme does not define answers with frame 0 */
 	CHECK(fypal_ctx_glyph(ctx, "tool.pending.2", false) ==
 	      fypal_ctx_glyph(ctx, "tool.pending", false));
+	/* the states of a fleet member, each in its role */
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "fleet.waiting", false), "\u25c6"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "fleet.idle", true), "."));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "fleet.ended", true), "-"));
+	CHECK(fypal_ctx_role(ctx, "fleet.waiting") &&
+	      !strcmp(fypal_role_on(ctx, fypal_ctx_role(ctx, "fleet.waiting")),
+		      fypal_role_on(ctx, fypal_ctx_role(ctx, "prompt.asking"))));
+	CHECK(fypal_ctx_role(ctx, "fleet.idle") && fypal_ctx_role(ctx, "fleet.ended"));
 	fypal_ctx_destroy(ctx);
 }
 
