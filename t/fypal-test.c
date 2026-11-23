@@ -1237,6 +1237,16 @@ static void test_ember_glyphs(void)
 	      !strcmp(fypal_role_on(ctx, fypal_ctx_role(ctx, "fleet.waiting")),
 		      fypal_role_on(ctx, fypal_ctx_role(ctx, "prompt.asking"))));
 	CHECK(fypal_ctx_role(ctx, "fleet.idle") && fypal_ctx_role(ctx, "fleet.ended"));
+	/* the states of a todo: a glyph and a role each; a done todo is green */
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "todo.done", false), "\u2714"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "todo.progress", false), "\u25b6"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "todo.open", true), "[ ]"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "todo.cancelled", true), "[-]"));
+	CHECK(fypal_ctx_role(ctx, "todo.open") && fypal_ctx_role(ctx, "todo.progress") &&
+	      fypal_ctx_role(ctx, "todo.cancelled"));
+	CHECK(fypal_ctx_role(ctx, "todo.done") &&
+	      !strcmp(fypal_role_on(ctx, fypal_ctx_role(ctx, "todo.done")),
+		      fypal_role_on(ctx, fypal_ctx_role(ctx, "diff.lineno.add"))));
 	fypal_ctx_destroy(ctx);
 }
 
