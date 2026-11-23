@@ -235,6 +235,12 @@ glyphs:
     waiting: {utf: "◆", ascii: "?"}
     idle: {utf: "·", ascii: "."}
     ended: {utf: "–", ascii: "-"}
+  # The state of a todo: the ASCII forms are the marks of a Markdown task.
+  todo:
+    open: {utf: "☐", ascii: "[ ]"}
+    progress: {utf: "▶", ascii: "[>]"}
+    done: {utf: "✔", ascii: "[x]"}
+    cancelled: {utf: "–", ascii: "[-]"}
   elision: {utf: "⋯", ascii: "..."}
   pane:
     edge: {utf: "▌", ascii: "|"}
@@ -298,6 +304,14 @@ roles:
     waiting: {fg: blue}
     idle: {fg: faint}
     ended: {fg: faint}
+
+  # the todos: the one being worked on is lit as a running call, a done one
+  # takes the green of an added line, the others stand back
+  todo:
+    open: {fg: dim}
+    progress: {fg: gold}
+    done: {fg: green_strong}
+    cancelled: {fg: faint}
 
   notice:
     sigil: {fg: coral_strong, attrs: [bold]}

@@ -262,6 +262,15 @@ static void show_sample(struct fypal_ctx *ctx)
 		{ "fleet.idle", "·  " }, { NULL, "Write the readme (docs:main)" },
 		{ "chrome", " · idle" }));
 	blank(&p, PAGE);
+	sample_line(&p, PAGE, SEGS(
+		{ "todo.done", "✔  " }, { NULL, "Read the sources" }));
+	sample_line(&p, PAGE, SEGS(
+		{ "todo.progress", "▶  " }, { NULL, "Fix the build" }));
+	sample_line(&p, PAGE, SEGS(
+		{ "todo.open", "☐  " }, { NULL, "Write the readme" }));
+	sample_line(&p, PAGE, SEGS(
+		{ "todo.cancelled", "–  " }, { NULL, "Port the tool" }));
+	blank(&p, PAGE);
 	sample_line(&p, PAGE, SEGS({ "md.heading.2", "Plan" }));
 	blank(&p, PAGE);
 	sample_line(&p, PAGE, SEGS(
