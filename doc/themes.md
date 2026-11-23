@@ -384,6 +384,8 @@ These prefixes are the convention of the fyai renderers:
 | `diff.*` | diff rows and line numbers |
 | `mermaid.*` | diagrams |
 | `pane.*`, `tile.*` | the work pane; `pane.focus` is the ground of what holds the keys, and `pane.edge` marks its edge |
+| `fleet.*` | the state of a fleet member: `fleet.waiting` for one that waits for a person, `fleet.idle`, `fleet.ended`; each with the glyph of the same name |
+| `todo.*` | the state of a todo: `todo.open`, `todo.progress`, `todo.done`, `todo.cancelled`; each with the glyph of the same name |
 | `select.*` | the item of a list that the user is about to take; `select.row` is the ground of each of its rows and `select.bar` the colour of the bar at their edge, with the glyph `select.bar` |
 
 Tree-sitter capture names are already dot-separated hierarchies
@@ -419,6 +421,13 @@ its nearest defined ancestor, as a role lookup does, and a name with no defined
 ancestor returns `NULL`. A sequence of glyphs, such as the frames of an
 indicator, uses numbered children. The first undefined child returns the same
 string as the parent, so a renderer stops there.
+
+A glyph that names a state has the role of the same name: the `fleet.*` glyphs
+mark the members of a fleet, and the `todo.*` glyphs mark a todo as open, in
+progress, done or cancelled. The ASCII forms of the `todo.*` glyphs are the
+marks of a Markdown task (`[ ]`, `[>]`, `[x]`, `[-]`), and they are of one width.
+A renderer that finds no `todo.*` glyph or role uses the `md.task.*` glyphs and
+the roles of a call.
 
 An application gives a glyph a column count that does not change with the form.
 Ember keeps the gutter three columns wide with the `gutter.cols` parameter, and
