@@ -1253,6 +1253,32 @@ static void test_ember_glyphs(void)
 	/* a frame the theme does not define answers with frame 0 */
 	CHECK(fypal_ctx_glyph(ctx, "tool.pending.2", false) ==
 	      fypal_ctx_glyph(ctx, "tool.pending", false));
+	/* the bar of a window that a call read, on a raised track */
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.fill", false), "\u2588"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.fill", true), "#"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.track", true), "."));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.left", false), "\u2595"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.right", false), "\u258f"));
+	CHECK(fypal_ctx_role(ctx, "tool.meter.fill") &&
+	      fypal_ctx_role(ctx, "tool.meter.track") &&
+	      fypal_ctx_role(ctx, "tool.meter.edge") &&
+	      fypal_ctx_role(ctx, "tool.meter.label"));
+	CHECK(strcmp(fypal_role_on(ctx, fypal_ctx_role(ctx, "tool.meter.fill")),
+		     fypal_role_on(ctx, fypal_ctx_role(ctx, "tool.meter.track"))));
+	/* the partial cells: eighths from the left, a half or an eighth from the right */
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.end.1", false), "\u258f"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.end.7", false), "\u2589"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.start.2", false), "\u2595"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "tool.meter.start.4", false), "\u2590"));
+	/* the size of a patch takes the colours of the line numbers of a diff */
+	CHECK(fypal_ctx_role(ctx, "tool.meter.add") &&
+	      !strcmp(fypal_role_name(fypal_ctx_role(ctx, "tool.meter.add")),
+		      "tool.meter.add") &&
+	      !strcmp(fypal_role_on(ctx, fypal_ctx_role(ctx, "tool.meter.add")),
+		      fypal_role_on(ctx, fypal_ctx_role(ctx, "diff.lineno.add"))));
+	CHECK(fypal_ctx_role(ctx, "tool.meter.del") &&
+	      !strcmp(fypal_role_on(ctx, fypal_ctx_role(ctx, "tool.meter.del")),
+		      fypal_role_on(ctx, fypal_ctx_role(ctx, "diff.lineno.del"))));
 	/* the states of a fleet member, each in its role */
 	CHECK(!strcmp(fypal_ctx_glyph(ctx, "fleet.waiting", false), "\u25c6"));
 	CHECK(!strcmp(fypal_ctx_glyph(ctx, "fleet.idle", true), "."));
