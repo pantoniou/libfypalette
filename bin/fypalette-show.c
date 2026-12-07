@@ -246,6 +246,9 @@ static void show_sample(struct fypal_ctx *ctx)
 	sample_line(&p, PAGE, SEGS(
 		{ "tool.name", "→  read" }, { NULL, "  " },
 		{ "ref", "src/lib/fy-parse.c" },
+		{ "tool.meter.label", " lines 1–160 of 1,284 " },
+		{ "tool.meter.edge", "▕" }, { "tool.meter.fill", "█▎" },
+		{ "tool.meter.track", "        " }, { "tool.meter.edge", "▏" },
 		{ "tool.elapsed", "    0.2s" }));
 	sample_line(&p, PAGE, SEGS(
 		{ "chrome", "⎿  " }, { "tool.output", "1,284 lines" },
@@ -254,6 +257,11 @@ static void show_sample(struct fypal_ctx *ctx)
 		{ "tool.name", "→  patch" }, { NULL, "  " },
 		{ "ref", "src/lib/fy-scan.c" },
 		{ "tool.fail", "  ✖ failed" }, { "tool.elapsed", "  1.1s" }));
+	sample_line(&p, PAGE, SEGS(
+		{ "tool.name", "→  patch" }, { NULL, "  " },
+		{ "ref", "src/lib/fy-parse.c" },
+		{ "tool.meter.add", " +12" }, { "tool.meter.del", " −3" },
+		{ "tool.elapsed", "  0.4s" }));
 	blank(&p, PAGE);
 	sample_line(&p, PAGE, SEGS(
 		{ "fleet.waiting", "◆  " }, { NULL, "Fix the build (web:main)" },

@@ -230,6 +230,18 @@ glyphs:
     ok: {utf: "●", ascii: "*"}
     fail: {utf: "●", ascii: "*"}
     cause: {utf: "✖", ascii: "x"}
+    # The bar of the window of a file that a call read. A cell that the
+    # window covers in part takes a block of eighths: end.N where the window
+    # ends, covered N eighths from the left, and start.N where it starts,
+    # covered from the right. The ASCII bar has whole cells only.
+    meter:
+      fill: {utf: "█", ascii: "#"}
+      track: {utf: " ", ascii: "."}
+      left: {utf: "▕", ascii: "|"}
+      right: {utf: "▏", ascii: "|"}
+      end: [" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"]
+      # only a half and an eighth block grow from the right
+      start: [" ", "▕", "▕", "▕", "▐", "▐", "▐", "▐"]
   # The state of a member of a fleet; a running member blinks as a call does.
   fleet:
     waiting: {utf: "◆", ascii: "?"}
@@ -297,6 +309,16 @@ roles:
     pending: {fg: gold}
     ok: {fg: gold}
     fail: {fg: coral_strong}
+    # the window that a call read: a reference on a raised track, its
+    # extent as quiet as an argument
+    meter:
+      fill: {fg: cyan, bg: raise}
+      track: {fg: faint, bg: raise}
+      edge: {fg: rule}
+      label: {fg: dim}
+      # the lines a patch adds and removes, as the line numbers of a diff
+      add: {fg: green_strong}
+      del: {fg: coral_strong}
 
   # the members of a fleet: one that waits for a person asks as the prompt
   # does; the others stand back
