@@ -378,7 +378,7 @@ These prefixes are the convention of the fyai renderers:
 |---|---|
 | `text`, `chrome` | plain text levels |
 | `user`, `fyai`, `reasoning`, `ref`, `ok`, `fail`, `system`, `prompt` | identity |
-| `tool.*`, `notice.*` | transcript fragments |
+| `tool.*`, `notice.*` | transcript fragments; `tool.meter.*` is the meter at the end of the head of a call: for the window of a file that a call read, `fill` and `track` with the glyphs of the same name, `edge` for the glyphs `tool.meter.left` and `tool.meter.right`, and `label` for its text; for a patch, `add` and `del` for the lines it adds and removes |
 | `md.*` | Markdown elements |
 | `code.<capture>` | syntax highlighting: `<capture>` is the tree-sitter capture name, for example `code.keyword.control` |
 | `diff.*` | diff rows and line numbers |
@@ -437,6 +437,13 @@ progress, done or cancelled. The ASCII forms of the `todo.*` glyphs are the
 marks of a Markdown task (`[ ]`, `[>]`, `[x]`, `[-]`), and they are of one width.
 A renderer that finds no `todo.*` glyph or role uses the `md.task.*` glyphs and
 the roles of a call.
+
+A cell of the bar of `tool.meter` that the window covers in part takes the
+glyph `tool.meter.end.N` where the window ends, covered N eighths from the
+left, and `tool.meter.start.N` where the window starts, covered N eighths from
+the right, for N from 1 to 7. A theme that has a `fill` glyph and no partial
+glyphs gets whole cells. A renderer that finds no `tool.meter.add` or
+`tool.meter.del` role uses `diff.lineno.add` and `diff.lineno.del`.
 
 An application gives a glyph a column count that does not change with the form.
 Ember keeps the gutter three columns wide with the `gutter.cols` parameter, and
