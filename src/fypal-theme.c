@@ -1513,7 +1513,8 @@ static int load_role_node(struct fypal_ctx *ctx, const char *name,
 /*
  * One node of the glyph tree. A string is both forms of the glyph; a mapping
  * holds the utf and ascii forms and the children, whose names extend this one
- * with a dot.
+ * with a dot. A sequence is a run of glyphs: item 0 is the glyph, and item N
+ * is its child N.
  */
 static int load_glyph_node(struct fypal_ctx *ctx, const char *name,
 			   fy_generic node, const char *source)
@@ -1521,13 +1522,36 @@ static int load_glyph_node(struct fypal_ctx *ctx, const char *name,
 	char where[FYPAL_NAME_MAX * 2], child[FYPAL_NAME_MAX], kbuf[32];
 	const char *key, *utf, *ascii;
 	fy_generic k, v, gu, ga;
+	size_t i;
 
 	snprintf(where, sizeof(where), "%s: glyphs/%s", source, name);
 	if (fy_is_string(node))
 		return fypal_ctx_define_glyph_(ctx, name, fy_castp(&node, ""),
 					       NULL, where);
+	if (fy_is_sequence(node)) {
+		i = 0;
+		fy_foreach(v, node) {
+			if (!i)
+				snprintf(child, sizeof(child), "%s", name);
+			else if (snprintf(child, sizeof(child), "%s.%zu", name,
+					  i) >= (int)sizeof(child)) {
+				fypal_ctx_error_set_(ctx, "%s: glyph name is too long",
+						     where);
+				return -1;
+			}
+			if (fy_is_sequence(v)) {
+				fypal_ctx_error_set_(ctx, "%s: an item of a run must be a mapping or a string",
+						     where);
+				return -1;
+			}
+			if (load_glyph_node(ctx, child, v, source))
+				return -1;
+			i++;
+		}
+		return 0;
+	}
 	if (!fy_is_mapping(node)) {
-		fypal_ctx_error_set_(ctx, "%s: must be a mapping or a string",
+		fypal_ctx_error_set_(ctx, "%s: must be a mapping, a sequence or a string",
 				     where);
 		return -1;
 	}

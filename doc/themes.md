@@ -416,6 +416,15 @@ The glyph tree has the same shape as the role tree. A key other than `utf` and
 `ascii` is a child glyph, and the name of a child extends the name of its parent
 with a dot. A glyph with no `ascii` form uses its `utf` form for both.
 
+A sequence is a run of glyphs, such as the cells of a bar that fill in steps:
+item 0 is the glyph itself, and item N is its child N. Each item is a string
+or a mapping with `utf` and `ascii`.
+
+```yaml
+glyphs:
+  bar: [" ", "▏", {utf: "▎", ascii: "|"}]   # bar, bar.1, bar.2
+```
+
 `fypal_ctx_glyph(ctx, name, ascii)` returns a glyph. An undefined name returns
 its nearest defined ancestor, as a role lookup does, and a name with no defined
 ancestor returns `NULL`. A sequence of glyphs, such as the frames of an

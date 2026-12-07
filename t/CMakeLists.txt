@@ -46,6 +46,7 @@ set(_fypal_tests
     role_style_sgr
     role_many
     glyph_yaml
+    glyph_run
     glyph_api
     glyph_errors
     ember_glyphs

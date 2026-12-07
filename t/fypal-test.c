@@ -1175,6 +1175,23 @@ static void test_glyph_yaml(void)
 	fypal_ctx_destroy(ctx);
 }
 
+/* A sequence is a run: item 0 is the glyph, and item N its child N. */
+static void test_glyph_run(void)
+{
+	struct fypal_ctx *ctx;
+
+	ctx = theme("glyphs:\n"
+		    "  bar: [\" \", {utf: \"\u258f\", ascii: \"|\"}, \"\u258e\"]\n");
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "bar", false), " "));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "bar.1", false), "\u258f"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "bar.1", true), "|"));
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "bar.2", false), "\u258e"));
+	/* past the end of the run answers with item 0 */
+	CHECK(!strcmp(fypal_ctx_glyph(ctx, "bar.3", false), " "));
+	CHECK(fypal_ctx_glyph_count(ctx) == 3);
+	fypal_ctx_destroy(ctx);
+}
+
 static void test_glyph_api(void)
 {
 	struct fypal_ctx *ctx;
@@ -1200,7 +1217,14 @@ static void test_glyph_api(void)
 static void test_glyph_errors(void)
 {
 	theme_fails("glyphs: [a]", "glyphs: must be a mapping", __LINE__);
-	theme_fails("glyphs: {a: 1}", "glyphs/a: must be a mapping or a string",
+	theme_fails("glyphs: {a: 1}",
+		    "glyphs/a: must be a mapping, a sequence or a string",
+		    __LINE__);
+	theme_fails("glyphs: {a: [x, [y]]}",
+		    "glyphs/a: an item of a run must be a mapping or a string",
+		    __LINE__);
+	theme_fails("glyphs: {a: [x, 1]}",
+		    "glyphs/a.1: must be a mapping, a sequence or a string",
 		    __LINE__);
 	theme_fails("glyphs: {a: {ascii: x}}", "utf must be a string", __LINE__);
 	theme_fails("glyphs: {a: {utf: x, ascii: [y]}}", "utf must be a string",
@@ -1662,6 +1686,7 @@ static const struct {
 	void (*fn)(void);
 } tests[] = {
 	{ "glyph_yaml", test_glyph_yaml },
+	{ "glyph_run", test_glyph_run },
 	{ "glyph_api", test_glyph_api },
 	{ "glyph_errors", test_glyph_errors },
 	{ "ember_glyphs", test_ember_glyphs },
