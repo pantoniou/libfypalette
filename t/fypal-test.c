@@ -1521,6 +1521,7 @@ static void test_probe_modes(void)
 		     "\033[>1;4000;29c"
 		     "\033[>4;2m"
 		     "\033]99;i=fypal:p=?;a=focus:s=system,silent\033\\"
+		     "\033]7501;?:states=idle,working,done,blocked,error\033\\"
 		     "\033]4;1;rgb:cccc/0000/0000\033\\"
 		     "\033]4;15;rgb:ff/ff/ff\a"
 		     "\033[?62c", "30000", &r);
@@ -1541,6 +1542,7 @@ static void test_probe_modes(void)
 	      r.term.modify_other_keys == 2);
 	CHECK(r.term.flags & FYPAL_TERM_NOTIFY);
 	CHECK(r.term.flags & FYPAL_TERM_NOTIFY_SOUND);
+	CHECK(r.term.flags & FYPAL_TERM_PROGRAM_STATUS);
 	CHECK(r.term.ansi_known == ((1U << 1) | (1U << 15)));
 	CHECK(r.term.ansi[1] == 0xcc0000 && r.term.ansi[15] == 0xffffff);
 	CHECK(r.input_len == 0 && !r.unknown[0]);

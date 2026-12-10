@@ -215,6 +215,7 @@ FYPAL_EXPORT bool fypal_detect_background(int fd, uint32_t *rgb);
 #define FYPAL_TERM_NOTIFY_SOUND	(1U << 26)	/* ... that can play a sound */
 #define FYPAL_TERM_GRAPHEMES_SET (1U << 27)	/* mode 2027 is on already */
 #define FYPAL_TERM_MULTIPLEXER	(1U << 28)	/* running under screen or tmux */
+#define FYPAL_TERM_PROGRAM_STATUS (1U << 29)	/* Program Status Protocol, OSC 7501 */
 
 struct fypal_term {
 	unsigned int flags;		/* FYPAL_TERM_* */

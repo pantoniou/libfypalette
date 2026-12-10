@@ -182,6 +182,7 @@ static const char probe_query[] =
 	"\033[?2048$p"				/* DECRQM in-band resize */
 	"\033[?4m"				/* XTQMODKEYS modifyOtherKeys */
 	"\033]99;i=fypal:p=?;\033\\"		/* kitty notifications */
+	"\033]7501;?\033\\"			/* program status */
 	/* the 16 ANSI colours, one query each */
 	"\033]4;0;?\033\\" "\033]4;1;?\033\\" "\033]4;2;?\033\\" "\033]4;3;?\033\\"
 	"\033]4;4;?\033\\" "\033]4;5;?\033\\" "\033]4;6;?\033\\" "\033]4;7;?\033\\"
@@ -391,6 +392,11 @@ static bool probe_string(char intro, const char *body, const char *end,
 			return probe_ansi(body + 2, end, term);
 		if (starts(body, end, "99;"))
 			return probe_notify(body + 3, end, term);
+		/* "7501;?" and optional ":states=...:kinds=..." pairs */
+		if (starts(body, end, "7501;?")) {
+			term->flags |= FYPAL_TERM_PROGRAM_STATUS;
+			return true;
+		}
 		if (!starts(body, end, "11;") && !starts(body, end, "10;"))
 			return false;
 		if (osc_rgb(body + 3, end, &rgb))
