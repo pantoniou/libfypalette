@@ -23,6 +23,10 @@ params:
   # whatever glyph or charset the gutter shows
   gutter.cols: 3
 
+  # a program that draws an image puts it in the middle of the line that is
+  # left of it: left, center or right
+  image.align: center
+
   # a fenced block draws no rule rows above and below it: the blank rows
   # around the block set it apart, and the rows go to the content
   md.code.rules: bubble-raise-faint

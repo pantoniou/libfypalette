@@ -1239,6 +1239,7 @@ static void test_ember_glyphs(void)
 	ctx = ember(NULL);
 	CHECK(!fypal_ctx_param(ctx, "gutter.cols", &cols) && cols == 3.0);
 	CHECK(!strcmp(fypal_ctx_param_string(ctx, "md.code.rules"), "bubble-raise-faint"));
+	CHECK(!strcmp(fypal_ctx_param_string(ctx, "image.align"), "center"));
 	CHECK(!strcmp(fypal_ctx_glyph(ctx, "gutter.tool", false), "\u25cf"));
 	CHECK(!strcmp(fypal_ctx_glyph(ctx, "gutter.tool", true), "*"));
 	CHECK(!strcmp(fypal_ctx_glyph(ctx, "gutter.result", true), "`-"));
