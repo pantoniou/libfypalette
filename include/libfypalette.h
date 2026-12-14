@@ -176,7 +176,7 @@ FYPAL_EXPORT bool fypal_detect_background(int fd, uint32_t *rgb);
  *
  * The queries: OSC 10 and 11 (colours), OSC 4 (the 16 ANSI colours),
  * CSI ? 996 n (light or dark scheme), DECRQM for modes 1004, 1006, 1016,
- * 2004, 2026, 2027, 2031 and 2048, CSI ? u (kitty keyboard), XTVERSION, DA2,
+ * 2004, 2026, 2027, 2031, 2048 and 5522, CSI ? u (kitty keyboard), XTVERSION, DA2,
  * the kitty graphics query, XTSMGRAPHICS (sixel colours), CSI 14 t and
  * CSI 16 t (sizes in pixels), XTGETTCAP (RGB, Tc, Smulx, Su, Smol, Ms),
  * XTQMODKEYS and the OSC 99 query (kitty notifications). Queries added with
@@ -216,6 +216,7 @@ FYPAL_EXPORT bool fypal_detect_background(int fd, uint32_t *rgb);
 #define FYPAL_TERM_GRAPHEMES_SET (1U << 27)	/* mode 2027 is on already */
 #define FYPAL_TERM_MULTIPLEXER	(1U << 28)	/* running under screen or tmux */
 #define FYPAL_TERM_PROGRAM_STATUS (1U << 29)	/* Program Status Protocol, OSC 7501 */
+#define FYPAL_TERM_KITTY_CLIPBOARD (1U << 30)	/* kitty clipboard protocol, mode 5522 */
 
 struct fypal_term {
 	unsigned int flags;		/* FYPAL_TERM_* */

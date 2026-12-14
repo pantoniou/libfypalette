@@ -514,7 +514,7 @@ probe sends all its queries in one write, with DA1 last:
 | DECRQM 2026 | synchronized output |
 | DECRQM 2027 | grapheme clusters, and whether the mode is on |
 | DECRQM 2031 | light/dark change reports |
-| DECRQM 1004, 1006, 1016, 2004, 2048 | focus events, SGR mouse, SGR pixel mouse, bracketed paste, resize reports |
+| DECRQM 1004, 1006, 1016, 2004, 2048, 5522 | focus events, SGR mouse, SGR pixel mouse, bracketed paste, resize reports, kitty clipboard |
 | `CSI ? u` | kitty keyboard protocol |
 | XTQMODKEYS `CSI ? 4 m` | modifyOtherKeys level |
 | XTVERSION `CSI > 0 q` | terminal name and version |

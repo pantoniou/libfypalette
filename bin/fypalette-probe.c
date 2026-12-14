@@ -40,6 +40,7 @@ static const struct {
 	{ FYPAL_TERM_INBAND_RESIZE, "inband-resize" },
 	{ FYPAL_TERM_CLIPBOARD, "clipboard" },
 	{ FYPAL_TERM_OVERLINE, "overline" },
+	{ FYPAL_TERM_KITTY_CLIPBOARD, "kitty-clipboard" },
 	{ FYPAL_TERM_NOTIFY, "notify" },
 	{ FYPAL_TERM_NOTIFY_SOUND, "notify-sound" },
 };

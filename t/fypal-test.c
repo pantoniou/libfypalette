@@ -1516,6 +1516,7 @@ static void test_probe_modes(void)
 		     "\033[?1016;0$y"
 		     "\033[?2004;2$y"
 		     "\033[?2048;2$y"
+		     "\033[?5522;2$y"
 		     "\033P1+r4d73=1b\033\\"
 		     "\033P1+r536d6f6c=1b\033\\"
 		     "\033P1+r5375\033\\"
@@ -1534,6 +1535,7 @@ static void test_probe_modes(void)
 	CHECK(!(r.term.flags & FYPAL_TERM_SGR_PIXEL_MOUSE));
 	CHECK(r.term.flags & FYPAL_TERM_BRACKETED_PASTE);
 	CHECK(r.term.flags & FYPAL_TERM_INBAND_RESIZE);
+	CHECK(r.term.flags & FYPAL_TERM_KITTY_CLIPBOARD);
 	CHECK(r.term.flags & FYPAL_TERM_CLIPBOARD);
 	CHECK(r.term.flags & FYPAL_TERM_OVERLINE);
 	CHECK(r.term.flags & FYPAL_TERM_STYLED_UL);

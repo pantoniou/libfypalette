@@ -180,6 +180,7 @@ static const char probe_query[] =
 	"\033[?1016$p"				/* DECRQM SGR pixel mouse */
 	"\033[?2004$p"				/* DECRQM bracketed paste */
 	"\033[?2048$p"				/* DECRQM in-band resize */
+	"\033[?5522$p"				/* DECRQM kitty clipboard */
 	"\033[?4m"				/* XTQMODKEYS modifyOtherKeys */
 	"\033]99;i=fypal:p=?;\033\\"		/* kitty notifications */
 	"\033]7501;?\033\\"			/* program status */
@@ -486,6 +487,8 @@ static enum reply probe_csi(char mark, const char *p, const char *e,
 				term->flags |= FYPAL_TERM_BRACKETED_PASTE;
 			else if (v[0] == 2048)
 				term->flags |= FYPAL_TERM_INBAND_RESIZE;
+			else if (v[0] == 5522)
+				term->flags |= FYPAL_TERM_KITTY_CLIPBOARD;
 		}
 		return REPLY_OTHER;
 	}
